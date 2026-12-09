@@ -30,9 +30,15 @@ jobs:
       CARGO_TARGET_DIR: ${{ github.workspace }}/.local/ci-target
       HORIZON_TELEMETRY_URL: 'off'
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-        with:
-          persist-credentials: false
+      - name: Check out the source
+        # This repository stores objects in the SHA-256 format, and
+        # actions/checkout inits a SHA-1 repository, which cannot fetch it:
+        # clone it here instead.
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "$GITHUB_REF_NAME"
+          git checkout --detach FETCH_HEAD
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
